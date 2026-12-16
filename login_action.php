@@ -1,4 +1,5 @@
 <?php
+
 use function Dfp40443\load_users;
 
 require_once __DIR__ . '/session_guard.php';
@@ -9,27 +10,41 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Validate input on the server
-$email = (string) filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
-$password = (string) filter_input(INPUT_POST, 'password');
+// Validate input
+$email = (string) filter_input(
+    INPUT_POST,
+    'email',
+    FILTER_VALIDATE_EMAIL
+);
+
+$password = (string) filter_input(
+    INPUT_POST,
+    'password'
+);
 
 try {
+
     $users = load_users(__DIR__ . '/users.php');
+
 } catch (\RuntimeException $ex) {
-    // Details for developers only
+
     error_log($ex->getMessage());
+
     header('Location: login.php?error=system');
     exit;
 }
 
 $user = $users[$email] ?? null;
 
+// Verify password
 if ($user && password_verify($password, $user['hash'])) {
 
     session_regenerate_id(true);
 
     $_SESSION['authenticated'] = true;
+
     $_SESSION['name'] = $user['name'];
+
     $_SESSION['last_activity'] = time();
 
     header('Location: dashboard.php');

@@ -1,4 +1,5 @@
 <?php
+
 use function Dfp40443\e;
 
 require_once __DIR__ . '/session_guard.php';
@@ -6,12 +7,16 @@ require_once __DIR__ . '/helpers.php';
 
 require_login();
 
-// Read the old cookie, then store the new time
-$last_visit = (string) filter_input(INPUT_COOKIE, 'last_visit');
+// Read old cookie
+$last_visit = (string) filter_input(
+    INPUT_COOKIE,
+    'last_visit'
+);
 
+// Store new visit time
 setcookie('last_visit', date('d/m/Y H:i'), [
     'expires' => time() + 60 * 60 * 24 * 30,
-    'path'     => '/',
+    'path' => '/',
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
@@ -19,19 +24,27 @@ setcookie('last_visit', date('d/m/Y H:i'), [
 $title = 'Dashboard';
 
 require __DIR__ . '/header.php';
+
 ?>
 
 <h1 class="h3">
+
     Welcome, <?= e($_SESSION['name']) ?>
+
 </h1>
 
 <p>
+
     Last visit:
+
     <?= $last_visit !== '' ? e($last_visit) : 'First visit' ?>
+
 </p>
 
 <a href="logout.php" class="btn btn-outline-danger">
+
     Logout
+
 </a>
 
 <?php require __DIR__ . '/footer.php'; ?>
